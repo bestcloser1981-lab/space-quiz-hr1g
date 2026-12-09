@@ -504,17 +504,16 @@
       if (answered) return;
       answered = true;
       const current = questions[questionIndex];
-      const buttons = [...answersEl.querySelectorAll(".answer")];
-      buttons.forEach(button => { button.disabled = true; });
+      answerButtons.forEach(button => { button.disabled = true; });
       if (selected === current.correct) {
         score += 1;
         scoreEl.textContent = score;
-        buttons[selected].classList.add("correct");
+        answerButtons[selected].classList.add("correct");
         feedbackEl.textContent = `Brilliant! ${current.fact}`;
         feedbackEl.classList.add("good");
       } else {
-        buttons[selected].classList.add("wrong");
-        buttons[current.correct].classList.add("reveal-correct");
+        answerButtons[selected].classList.add("wrong");
+        answerButtons[current.correct].classList.add("reveal-correct");
         feedbackEl.textContent = `Not quite. ${current.fact}`;
         feedbackEl.classList.add("bad");
       }
