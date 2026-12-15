@@ -110,11 +110,13 @@
       background: #eeeff5;
     }
     .progress-fill {
-      width: 0%;
+      width: 100%;
       height: 100%;
       border-radius: inherit;
       background: linear-gradient(90deg, #796cff, #a193ff);
-      transition: width .45s cubic-bezier(.2,.8,.2,1);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1);
     }
     .question-area { padding: 28px 30px 30px; }
     .question-meta { justify-content: flex-start; gap: 8px; margin-bottom: 12px; }
@@ -480,7 +482,7 @@
       questionEl.textContent = current.prompt;
       scoreEl.textContent = score;
       progressLabel.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
-      progressFill.style.width = `${(questionIndex / questions.length) * 100}%`;
+      progressFill.style.transform = `scaleX(${questionIndex / questions.length})`;
       progressBar.setAttribute("aria-valuenow", questionIndex);
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
@@ -561,7 +563,7 @@
     nextButton.addEventListener("click", () => {
       if (!answered) return;
       if (questionIndex === questions.length - 1) {
-        progressFill.style.width = "100%";
+        progressFill.style.transform = "scaleX(1)";
         progressBar.setAttribute("aria-valuenow", questions.length);
         showResults();
       } else {
