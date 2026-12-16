@@ -455,6 +455,7 @@
     const nextButton = document.querySelector("#next-button");
     const maxAnswers = Math.max(...questions.map(question => question.answers.length));
     const answerButtons = [];
+    const answerTextElements = [];
     let questionIndex = 0;
     let score = 0;
     let answered = false;
@@ -468,6 +469,7 @@
         button.dataset.index = index;
         button.innerHTML = '<span class="answer-letter"></span><span class="answer-text"></span>';
         button.querySelector(".answer-letter").textContent = String.fromCharCode(65 + index);
+        answerTextElements.push(button.querySelector(".answer-text"));
         button.addEventListener("click", () => selectAnswer(index));
         answerButtons.push(button);
         fragment.appendChild(button);
@@ -496,7 +498,7 @@
         button.classList.remove("correct", "wrong", "reveal-correct");
         button.dataset.index = index;
         if (isVisible) {
-          button.querySelector(".answer-text").textContent = current.answers[index];
+          answerTextElements[index].textContent = current.answers[index];
         }
       });
       questionEl.focus({ preventScroll: true });
