@@ -72,6 +72,7 @@
       border-radius: 24px;
       background: var(--card);
       box-shadow: var(--shadow);
+      contain: layout paint;
     }
     .card-top { padding: 27px 30px 0; }
     .topline, .progress-meta, .question-meta {
@@ -134,7 +135,11 @@
       line-height: 1.3;
       letter-spacing: -.035em;
     }
-    .answers { display: grid; gap: 10px; }
+    .answers {
+      display: grid;
+      gap: 10px;
+      contain: layout style paint;
+    }
     .answer {
       position: relative;
       display: flex;
@@ -362,7 +367,14 @@
           </div>
         </div>
       </div>
-      <div id="result-view" class="result hidden" aria-live="polite"></div>
+      <div id="result-view" class="result hidden" role="status" aria-live="polite" aria-atomic="true">
+        <div class="result-emoji" id="result-emoji" aria-hidden="true"></div>
+        <div class="result-kicker">Mission complete</div>
+        <h1 id="result-heading"></h1>
+        <p class="result-copy" id="result-copy"></p>
+        <div class="result-score"><strong id="result-score"></strong> out of <span id="result-total">10</span> correct</div>
+        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+      </div>
     </section>
   </main>
 
@@ -453,6 +465,13 @@
     const nextButton = document.querySelector("#next-button");
     const maxAnswers = Math.max(...questions.map(question => question.answers.length));
     const answerButtons = [];
+    const answerTextElements = [];
+    const replayButton = document.querySelector("#replay-button");
+    const resultEmoji = document.querySelector("#result-emoji");
+    const resultHeading = document.querySelector("#result-heading");
+    const resultCopy = document.querySelector("#result-copy");
+    const resultScore = document.querySelector("#result-score");
+    const resultTotal = document.querySelector("#result-total");
     let questionIndex = 0;
     let score = 0;
     let answered = false;
@@ -466,7 +485,7 @@
         button.dataset.index = index;
         button.innerHTML = '<span class="answer-letter"></span><span class="answer-text"></span>';
         button.querySelector(".answer-letter").textContent = String.fromCharCode(65 + index);
-        button.addEventListener("click", () => selectAnswer(index));
+        answerTextElements.push(button.querySelector(".answer-text"));
         answerButtons.push(button);
         fragment.appendChild(button);
       }
@@ -494,7 +513,7 @@
         button.classList.remove("correct", "wrong", "reveal-correct");
         button.dataset.index = index;
         if (isVisible) {
-          button.querySelector(".answer-text").textContent = current.answers[index];
+          answerTextElements[index].textContent = current.answers[index];
         }
       });
       questionEl.focus({ preventScroll: true });
@@ -504,17 +523,16 @@
       if (answered) return;
       answered = true;
       const current = questions[questionIndex];
-      const buttons = [...answersEl.querySelectorAll(".answer")];
-      buttons.forEach(button => { button.disabled = true; });
+      answerButtons.forEach(button => { button.disabled = true; });
       if (selected === current.correct) {
         score += 1;
         scoreEl.textContent = score;
-        buttons[selected].classList.add("correct");
+        answerButtons[selected].classList.add("correct");
         feedbackEl.textContent = `Brilliant! ${current.fact}`;
         feedbackEl.classList.add("good");
       } else {
-        buttons[selected].classList.add("wrong");
-        buttons[current.correct].classList.add("reveal-correct");
+        answerButtons[selected].classList.add("wrong");
+        answerButtons[current.correct].classList.add("reveal-correct");
         feedbackEl.textContent = `Not quite. ${current.fact}`;
         feedbackEl.classList.add("bad");
       }
@@ -538,16 +556,12 @@
             : "Every great astronaut starts somewhere. Your next mission is waiting!";
       quizView.classList.add("hidden");
       resultView.classList.remove("hidden");
-      resultView.innerHTML = `
-        <div class="result-emoji" aria-hidden="true">${reaction}</div>
-        <div class="result-kicker">Mission complete</div>
-        <h1>${heading}</h1>
-        <p class="result-copy">${copy}</p>
-        <div class="result-score"><strong>${score}</strong> out of ${questions.length} correct</div>
-        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
-      `;
-      document.querySelector("#replay-button").addEventListener("click", restart);
-      document.querySelector("#replay-button").focus();
+      resultEmoji.textContent = reaction;
+      resultHeading.textContent = heading;
+      resultCopy.textContent = copy;
+      resultScore.textContent = score;
+      resultTotal.textContent = questions.length;
+      replayButton.focus();
     }
 
     function restart() {
@@ -570,6 +584,13 @@
       }
     });
 
+    answersEl.addEventListener("click", event => {
+      const button = event.target.closest(".answer");
+      if (!button || !answersEl.contains(button)) return;
+      selectAnswer(Number(button.dataset.index));
+    });
+
+    replayButton.addEventListener("click", restart);
     buildAnswerButtons();
     renderQuestion();
   </script>
