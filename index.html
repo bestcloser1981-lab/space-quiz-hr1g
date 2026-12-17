@@ -276,6 +276,17 @@
     .result-score strong { color: var(--accent); font-size: 25px; letter-spacing: -.05em; }
     .result .primary-button { margin: 0 auto; }
     .hidden { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     @keyframes shake {
       15%, 55%, 85% { transform: translateX(-5px); }
@@ -338,12 +349,12 @@
 <body>
   <main class="shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Orbit Academy</div>
-    <section class="quiz-card" aria-label="Space exploration quiz">
+    <section class="quiz-card">
       <div id="quiz-view">
         <header class="card-top">
           <div class="topline">
             <span class="eyebrow">Space exploration</span>
-            <span class="score-pill" aria-live="polite"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
+            <span class="score-pill" aria-live="polite" aria-atomic="true"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
           </div>
           <div class="progress-meta">
             <span>Mission progress</span>
@@ -357,14 +368,15 @@
           <div class="question-meta"><span class="topic-chip" id="topic"></span></div>
           <h1 id="question" tabindex="-1"></h1>
           <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
-          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="question-footer">
             <span class="hint">Choose the best answer to continue</span>
             <button class="primary-button" id="next-button" type="button" disabled>Lock in answer <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
-      <div id="result-view" class="result hidden" aria-live="polite"></div>
+      <div id="result-view" class="result hidden"></div>
+      <div id="result-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
   </main>
 
@@ -448,6 +460,7 @@
     const topicEl = document.querySelector("#topic");
     const answersEl = document.querySelector("#answers");
     const feedbackEl = document.querySelector("#feedback");
+    const resultAnnouncement = document.querySelector("#result-announcement");
     const scoreEl = document.querySelector("#score");
     const progressLabel = document.querySelector("#progress-label");
     const progressFill = document.querySelector("#progress-fill");
@@ -486,6 +499,7 @@
       progressLabel.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
       progressFill.style.transform = `scaleX(${questionIndex / questions.length})`;
       progressBar.setAttribute("aria-valuenow", questionIndex);
+      progressBar.setAttribute("aria-valuetext", `Question ${questionIndex + 1} of ${questions.length}`);
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
       nextButton.disabled = true;
@@ -519,7 +533,7 @@
       } else {
         buttons[selected].classList.add("wrong");
         buttons[current.correct].classList.add("reveal-correct");
-        feedbackEl.textContent = `Not quite. ${current.fact}`;
+        feedbackEl.textContent = `Not quite. The correct answer is ${current.answers[current.correct]}. ${current.fact}`;
         feedbackEl.classList.add("bad");
       }
       nextButton.disabled = false;
@@ -550,6 +564,7 @@
         <div class="result-score"><strong>${score}</strong> out of ${questions.length} correct</div>
         <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
       `;
+      resultAnnouncement.textContent = `Mission complete. ${heading} You scored ${score} out of ${questions.length}.`;
       document.querySelector("#replay-button").addEventListener("click", restart);
       document.querySelector("#replay-button").focus();
     }
