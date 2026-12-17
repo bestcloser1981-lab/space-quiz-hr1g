@@ -14,13 +14,13 @@
       --page: #f5f6fb;
       --card: #fff;
       --text: #1d2440;
-      --muted: #78809b;
+      --muted: #61698a;
       --line: #e8eaf2;
       --accent: #6658e8;
       --accent-soft: #f0eeff;
-      --green: #19a875;
+      --green: #137a50;
       --green-soft: #e4f8ef;
-      --red: #e45067;
+      --red: #b62e43;
       --red-soft: #ffeaee;
       --shadow: 0 24px 70px rgb(40 43 84 / 10%), 0 3px 10px rgb(40 43 84 / 4%);
     }
@@ -113,10 +113,11 @@
       width: 100%;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #796cff, #a193ff);
+      background: linear-gradient(90deg, #796cff, #7060d8);
       transform: scaleX(0);
       transform-origin: left;
       transition: transform .45s cubic-bezier(.2,.8,.2,1);
+      will-change: transform;
     }
     .question-area { padding: 28px 30px 30px; }
     .question-meta { justify-content: flex-start; gap: 8px; margin-bottom: 12px; }
@@ -136,7 +137,11 @@
       line-height: 1.3;
       letter-spacing: -.035em;
     }
-    .answers { display: grid; gap: 10px; }
+    .answers {
+      display: grid;
+      gap: 10px;
+      contain: layout style;
+    }
     .answer {
       position: relative;
       display: flex;
@@ -160,7 +165,7 @@
       box-shadow: 0 5px 14px rgb(85 72 200 / 7%);
     }
     .answer:focus-visible, .primary-button:focus-visible {
-      outline: 3px solid rgb(102 88 232 / 35%);
+      outline: 3px solid #4b3db3;
       outline-offset: 3px;
     }
     .answer:disabled { cursor: default; }
@@ -185,14 +190,14 @@
       background: var(--green-soft);
       animation: pop .35s ease both;
     }
-    .answer.correct .answer-letter { border-color: #7edab2; color: white; background: var(--green); }
+    .answer.correct .answer-letter { border-color: #7edab2; color: #11754f; background: #c7f1dc; }
     .answer.wrong {
       border-color: #f29baa;
       color: #a52e43;
       background: var(--red-soft);
       animation: shake .38s ease both;
     }
-    .answer.wrong .answer-letter { border-color: #ed8798; color: white; background: var(--red); }
+    .answer.wrong .answer-letter { border-color: #ed8798; color: #a52e43; background: #ffd4dc; }
     .answer.reveal-correct { border-color: #a4e5c5; background: #f0fbf5; }
 
     .feedback {
@@ -224,7 +229,7 @@
       border: 0;
       border-radius: 12px;
       color: white;
-      background: linear-gradient(135deg, #7567f1, #5949d7);
+      background: linear-gradient(135deg, #6558d8, #4f3fc2);
       box-shadow: 0 6px 15px rgb(92 75 218 / 22%);
       font-weight: 750;
       cursor: pointer;
@@ -330,9 +335,13 @@
       .progress-track { background: #303348; }
       .answer-letter { border-color: #3a3e55; background: #24273a; }
       .answer:not(:disabled):hover { border-color: #7065c3; background: #24243b; }
+      .answer:focus-visible, .primary-button:focus-visible { outline-color: #c8c2ff; }
       .answer.correct { color: #89edbd; }
       .answer.wrong { color: #ff9dac; }
+      .answer.correct .answer-letter { border-color: #48d39a; color: #89edbd; background: #18392f; }
+      .answer.wrong .answer-letter { border-color: #ff7c91; color: #ff9dac; background: #42232d; }
       .answer.reveal-correct { background: #20352e; }
+      .topic-chip { color: #c8c2ff; }
       .result-emoji { border-color: #3a3655; background: linear-gradient(145deg, #2c2946, #393321); }
       .result-score { background: #292740; }
     }
@@ -354,13 +363,13 @@
         <header class="card-top">
           <div class="topline">
             <span class="eyebrow">Space exploration</span>
-            <span class="score-pill" aria-live="polite" aria-atomic="true"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
+            <span class="score-pill"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
           </div>
           <div class="progress-meta">
             <span>Mission progress</span>
             <span id="progress-label">Question 1 of 10</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 of 10 questions completed">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </header>
@@ -495,11 +504,13 @@
       answered = false;
       topicEl.textContent = current.topic;
       questionEl.textContent = current.prompt;
-      scoreEl.textContent = score;
+      if (scoreEl.textContent !== String(score)) {
+        scoreEl.textContent = score;
+      }
       progressLabel.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
       progressFill.style.transform = `scaleX(${questionIndex / questions.length})`;
       progressBar.setAttribute("aria-valuenow", questionIndex);
-      progressBar.setAttribute("aria-valuetext", `Question ${questionIndex + 1} of ${questions.length}`);
+      progressBar.setAttribute("aria-valuetext", `${questionIndex} of ${questions.length} questions completed`);
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
       nextButton.disabled = true;
@@ -527,12 +538,12 @@
         score += 1;
         scoreEl.textContent = score;
         answerButtons[selected].classList.add("correct");
-        feedbackEl.textContent = `Brilliant! ${current.fact}`;
+        feedbackEl.textContent = `Correct! ${current.answers[selected]}. ${current.fact} Score ${score}.`;
         feedbackEl.classList.add("good");
       } else {
         answerButtons[selected].classList.add("wrong");
         answerButtons[current.correct].classList.add("reveal-correct");
-        feedbackEl.textContent = `Not quite. The correct answer is ${current.answers[current.correct]}. ${current.fact}`;
+        feedbackEl.textContent = `Not quite. You chose ${current.answers[selected]}. The correct answer is ${current.answers[current.correct]}. ${current.fact}`;
         feedbackEl.classList.add("bad");
       }
       nextButton.disabled = false;
@@ -564,13 +575,15 @@
         <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
       `;
       resultAnnouncement.textContent = `Mission complete. ${heading} You scored ${score} out of ${questions.length}.`;
-      document.querySelector("#replay-button").addEventListener("click", restart);
-      document.querySelector("#replay-button").focus();
+      const replayButton = document.querySelector("#replay-button");
+      replayButton.addEventListener("click", restart);
+      replayButton.focus();
     }
 
     function restart() {
       questionIndex = 0;
       score = 0;
+      resultAnnouncement.textContent = "";
       resultView.classList.add("hidden");
       quizView.classList.remove("hidden");
       renderQuestion();
