@@ -14,13 +14,13 @@
       --page: #f5f6fb;
       --card: #fff;
       --text: #1d2440;
-      --muted: #78809b;
+      --muted: #61698a;
       --line: #e8eaf2;
       --accent: #6658e8;
       --accent-soft: #f0eeff;
-      --green: #19a875;
+      --green: #137a50;
       --green-soft: #e4f8ef;
-      --red: #e45067;
+      --red: #b62e43;
       --red-soft: #ffeaee;
       --shadow: 0 24px 70px rgb(40 43 84 / 10%), 0 3px 10px rgb(40 43 84 / 4%);
     }
@@ -110,11 +110,14 @@
       background: #eeeff5;
     }
     .progress-fill {
-      width: 0%;
+      width: 100%;
       height: 100%;
       border-radius: inherit;
-      background: linear-gradient(90deg, #796cff, #a193ff);
-      transition: width .45s cubic-bezier(.2,.8,.2,1);
+      background: linear-gradient(90deg, #796cff, #7060d8);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1);
+      will-change: transform;
     }
     .question-area { padding: 28px 30px 30px; }
     .question-meta { justify-content: flex-start; gap: 8px; margin-bottom: 12px; }
@@ -134,7 +137,11 @@
       line-height: 1.3;
       letter-spacing: -.035em;
     }
-    .answers { display: grid; gap: 10px; }
+    .answers {
+      display: grid;
+      gap: 10px;
+      contain: layout style;
+    }
     .answer {
       position: relative;
       display: flex;
@@ -158,7 +165,7 @@
       box-shadow: 0 5px 14px rgb(85 72 200 / 7%);
     }
     .answer:focus-visible, .primary-button:focus-visible {
-      outline: 3px solid rgb(102 88 232 / 35%);
+      outline: 3px solid #4b3db3;
       outline-offset: 3px;
     }
     .answer:disabled { cursor: default; }
@@ -183,14 +190,14 @@
       background: var(--green-soft);
       animation: pop .35s ease both;
     }
-    .answer.correct .answer-letter { border-color: #7edab2; color: white; background: var(--green); }
+    .answer.correct .answer-letter { border-color: #7edab2; color: #11754f; background: #c7f1dc; }
     .answer.wrong {
       border-color: #f29baa;
       color: #a52e43;
       background: var(--red-soft);
       animation: shake .38s ease both;
     }
-    .answer.wrong .answer-letter { border-color: #ed8798; color: white; background: var(--red); }
+    .answer.wrong .answer-letter { border-color: #ed8798; color: #a52e43; background: #ffd4dc; }
     .answer.reveal-correct { border-color: #a4e5c5; background: #f0fbf5; }
 
     .feedback {
@@ -222,7 +229,7 @@
       border: 0;
       border-radius: 12px;
       color: white;
-      background: linear-gradient(135deg, #7567f1, #5949d7);
+      background: linear-gradient(135deg, #6558d8, #4f3fc2);
       box-shadow: 0 6px 15px rgb(92 75 218 / 22%);
       font-weight: 750;
       cursor: pointer;
@@ -274,6 +281,17 @@
     .result-score strong { color: var(--accent); font-size: 25px; letter-spacing: -.05em; }
     .result .primary-button { margin: 0 auto; }
     .hidden { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     @keyframes shake {
       15%, 55%, 85% { transform: translateX(-5px); }
@@ -317,9 +335,13 @@
       .progress-track { background: #303348; }
       .answer-letter { border-color: #3a3e55; background: #24273a; }
       .answer:not(:disabled):hover { border-color: #7065c3; background: #24243b; }
+      .answer:focus-visible, .primary-button:focus-visible { outline-color: #c8c2ff; }
       .answer.correct { color: #89edbd; }
       .answer.wrong { color: #ff9dac; }
+      .answer.correct .answer-letter { border-color: #48d39a; color: #89edbd; background: #18392f; }
+      .answer.wrong .answer-letter { border-color: #ff7c91; color: #ff9dac; background: #42232d; }
       .answer.reveal-correct { background: #20352e; }
+      .topic-chip { color: #c8c2ff; }
       .result-emoji { border-color: #3a3655; background: linear-gradient(145deg, #2c2946, #393321); }
       .result-score { background: #292740; }
     }
@@ -336,18 +358,18 @@
 <body>
   <main class="shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Orbit Academy</div>
-    <section class="quiz-card" aria-label="Space exploration quiz">
+    <section class="quiz-card">
       <div id="quiz-view">
         <header class="card-top">
           <div class="topline">
             <span class="eyebrow">Space exploration</span>
-            <span class="score-pill" aria-live="polite"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
+            <span class="score-pill"><span aria-hidden="true">★</span> Score <span id="score">0</span></span>
           </div>
           <div class="progress-meta">
             <span>Mission progress</span>
             <span id="progress-label">Question 1 of 10</span>
           </div>
-          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0 of 10 questions completed">
             <div class="progress-fill" id="progress-fill"></div>
           </div>
         </header>
@@ -355,14 +377,22 @@
           <div class="question-meta"><span class="topic-chip" id="topic"></span></div>
           <h1 id="question" tabindex="-1"></h1>
           <div class="answers" id="answers" role="group" aria-labelledby="question"></div>
-          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="question-footer">
             <span class="hint">Choose the best answer to continue</span>
-            <button class="primary-button" id="next-button" type="button" disabled>Lock in answer <span aria-hidden="true">→</span></button>
+            <button class="primary-button" id="next-button" type="button" disabled><span id="next-button-label">Lock in answer</span> <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
-      <div id="result-view" class="result hidden" aria-live="polite"></div>
+      <div id="result-view" class="result hidden">
+        <div class="result-emoji" id="result-emoji" aria-hidden="true"></div>
+        <div class="result-kicker">Mission complete</div>
+        <h1 id="result-heading"></h1>
+        <p class="result-copy" id="result-copy"></p>
+        <div class="result-score"><strong id="result-score"></strong> out of <span id="result-total">10</span> correct</div>
+        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+      </div>
+      <div id="result-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
   </main>
 
@@ -446,13 +476,22 @@
     const topicEl = document.querySelector("#topic");
     const answersEl = document.querySelector("#answers");
     const feedbackEl = document.querySelector("#feedback");
+    const resultAnnouncement = document.querySelector("#result-announcement");
     const scoreEl = document.querySelector("#score");
     const progressLabel = document.querySelector("#progress-label");
     const progressFill = document.querySelector("#progress-fill");
     const progressBar = document.querySelector('[role="progressbar"]');
     const nextButton = document.querySelector("#next-button");
+    const nextButtonLabel = document.querySelector("#next-button-label");
+    const replayButton = document.querySelector("#replay-button");
+    const resultEmoji = document.querySelector("#result-emoji");
+    const resultHeading = document.querySelector("#result-heading");
+    const resultCopy = document.querySelector("#result-copy");
+    const resultScore = document.querySelector("#result-score");
+    const resultTotal = document.querySelector("#result-total");
     const maxAnswers = Math.max(...questions.map(question => question.answers.length));
     const answerButtons = [];
+    const answerTextElements = [];
     let questionIndex = 0;
     let score = 0;
     let answered = false;
@@ -466,6 +505,7 @@
         button.dataset.index = index;
         button.innerHTML = '<span class="answer-letter"></span><span class="answer-text"></span>';
         button.querySelector(".answer-letter").textContent = String.fromCharCode(65 + index);
+        answerTextElements.push(button.querySelector(".answer-text"));
         button.addEventListener("click", () => selectAnswer(index));
         answerButtons.push(button);
         fragment.appendChild(button);
@@ -478,14 +518,17 @@
       answered = false;
       topicEl.textContent = current.topic;
       questionEl.textContent = current.prompt;
-      scoreEl.textContent = score;
+      if (scoreEl.textContent !== String(score)) {
+        scoreEl.textContent = score;
+      }
       progressLabel.textContent = `Question ${questionIndex + 1} of ${questions.length}`;
-      progressFill.style.width = `${(questionIndex / questions.length) * 100}%`;
+      progressFill.style.transform = `scaleX(${questionIndex / questions.length})`;
       progressBar.setAttribute("aria-valuenow", questionIndex);
+      progressBar.setAttribute("aria-valuetext", `${questionIndex} of ${questions.length} questions completed`);
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
       nextButton.disabled = true;
-      nextButton.innerHTML = 'Lock in answer <span aria-hidden="true">→</span>';
+      nextButtonLabel.textContent = "Lock in answer";
 
       answerButtons.forEach((button, index) => {
         const isVisible = index < current.answers.length;
@@ -494,7 +537,7 @@
         button.classList.remove("correct", "wrong", "reveal-correct");
         button.dataset.index = index;
         if (isVisible) {
-          button.querySelector(".answer-text").textContent = current.answers[index];
+          answerTextElements[index].textContent = current.answers[index];
         }
       });
       questionEl.focus({ preventScroll: true });
@@ -504,24 +547,23 @@
       if (answered) return;
       answered = true;
       const current = questions[questionIndex];
-      const buttons = [...answersEl.querySelectorAll(".answer")];
-      buttons.forEach(button => { button.disabled = true; });
+      answerButtons.forEach(button => { button.disabled = true; });
       if (selected === current.correct) {
         score += 1;
         scoreEl.textContent = score;
-        buttons[selected].classList.add("correct");
-        feedbackEl.textContent = `Brilliant! ${current.fact}`;
+        answerButtons[selected].classList.add("correct");
+        feedbackEl.textContent = `Correct! ${current.answers[selected]}. ${current.fact} Score ${score}.`;
         feedbackEl.classList.add("good");
       } else {
-        buttons[selected].classList.add("wrong");
-        buttons[current.correct].classList.add("reveal-correct");
-        feedbackEl.textContent = `Not quite. ${current.fact}`;
+        answerButtons[selected].classList.add("wrong");
+        answerButtons[current.correct].classList.add("reveal-correct");
+        feedbackEl.textContent = `Not quite. You chose ${current.answers[selected]}. The correct answer is ${current.answers[current.correct]}. ${current.fact}`;
         feedbackEl.classList.add("bad");
       }
       nextButton.disabled = false;
-      nextButton.innerHTML = questionIndex === questions.length - 1
-        ? 'See my results <span aria-hidden="true">→</span>'
-        : 'Next question <span aria-hidden="true">→</span>';
+      nextButtonLabel.textContent = questionIndex === questions.length - 1
+        ? "See my results"
+        : "Next question";
       nextButton.focus();
     }
 
@@ -538,21 +580,19 @@
             : "Every great astronaut starts somewhere. Your next mission is waiting!";
       quizView.classList.add("hidden");
       resultView.classList.remove("hidden");
-      resultView.innerHTML = `
-        <div class="result-emoji" aria-hidden="true">${reaction}</div>
-        <div class="result-kicker">Mission complete</div>
-        <h1>${heading}</h1>
-        <p class="result-copy">${copy}</p>
-        <div class="result-score"><strong>${score}</strong> out of ${questions.length} correct</div>
-        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
-      `;
-      document.querySelector("#replay-button").addEventListener("click", restart);
-      document.querySelector("#replay-button").focus();
+      resultEmoji.textContent = reaction;
+      resultHeading.textContent = heading;
+      resultCopy.textContent = copy;
+      resultScore.textContent = score;
+      resultTotal.textContent = questions.length;
+      resultAnnouncement.textContent = `Mission complete. ${heading} You scored ${score} out of ${questions.length}.`;
+      replayButton.focus();
     }
 
     function restart() {
       questionIndex = 0;
       score = 0;
+      resultAnnouncement.textContent = "";
       resultView.classList.add("hidden");
       quizView.classList.remove("hidden");
       renderQuestion();
@@ -561,7 +601,7 @@
     nextButton.addEventListener("click", () => {
       if (!answered) return;
       if (questionIndex === questions.length - 1) {
-        progressFill.style.width = "100%";
+        progressFill.style.transform = "scaleX(1)";
         progressBar.setAttribute("aria-valuenow", questions.length);
         showResults();
       } else {
@@ -570,6 +610,7 @@
       }
     });
 
+    replayButton.addEventListener("click", restart);
     buildAnswerButtons();
     renderQuestion();
   </script>
