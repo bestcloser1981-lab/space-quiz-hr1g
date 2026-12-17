@@ -380,11 +380,18 @@
           <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="question-footer">
             <span class="hint">Choose the best answer to continue</span>
-            <button class="primary-button" id="next-button" type="button" disabled>Lock in answer <span aria-hidden="true">→</span></button>
+            <button class="primary-button" id="next-button" type="button" disabled><span id="next-button-label">Lock in answer</span> <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </div>
-      <div id="result-view" class="result hidden"></div>
+      <div id="result-view" class="result hidden">
+        <div class="result-emoji" id="result-emoji" aria-hidden="true"></div>
+        <div class="result-kicker">Mission complete</div>
+        <h1 id="result-heading"></h1>
+        <p class="result-copy" id="result-copy"></p>
+        <div class="result-score"><strong id="result-score"></strong> out of <span id="result-total">10</span> correct</div>
+        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+      </div>
       <div id="result-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
   </main>
@@ -475,6 +482,13 @@
     const progressFill = document.querySelector("#progress-fill");
     const progressBar = document.querySelector('[role="progressbar"]');
     const nextButton = document.querySelector("#next-button");
+    const nextButtonLabel = document.querySelector("#next-button-label");
+    const replayButton = document.querySelector("#replay-button");
+    const resultEmoji = document.querySelector("#result-emoji");
+    const resultHeading = document.querySelector("#result-heading");
+    const resultCopy = document.querySelector("#result-copy");
+    const resultScore = document.querySelector("#result-score");
+    const resultTotal = document.querySelector("#result-total");
     const maxAnswers = Math.max(...questions.map(question => question.answers.length));
     const answerButtons = [];
     const answerTextElements = [];
@@ -514,7 +528,7 @@
       feedbackEl.textContent = "";
       feedbackEl.className = "feedback";
       nextButton.disabled = true;
-      nextButton.innerHTML = 'Lock in answer <span aria-hidden="true">→</span>';
+      nextButtonLabel.textContent = "Lock in answer";
 
       answerButtons.forEach((button, index) => {
         const isVisible = index < current.answers.length;
@@ -547,9 +561,9 @@
         feedbackEl.classList.add("bad");
       }
       nextButton.disabled = false;
-      nextButton.innerHTML = questionIndex === questions.length - 1
-        ? 'See my results <span aria-hidden="true">→</span>'
-        : 'Next question <span aria-hidden="true">→</span>';
+      nextButtonLabel.textContent = questionIndex === questions.length - 1
+        ? "See my results"
+        : "Next question";
       nextButton.focus();
     }
 
@@ -566,17 +580,12 @@
             : "Every great astronaut starts somewhere. Your next mission is waiting!";
       quizView.classList.add("hidden");
       resultView.classList.remove("hidden");
-      resultView.innerHTML = `
-        <div class="result-emoji" aria-hidden="true">${reaction}</div>
-        <div class="result-kicker">Mission complete</div>
-        <h1>${heading}</h1>
-        <p class="result-copy">${copy}</p>
-        <div class="result-score"><strong>${score}</strong> out of ${questions.length} correct</div>
-        <button class="primary-button" id="replay-button" type="button">Play again <span aria-hidden="true">↻</span></button>
-      `;
+      resultEmoji.textContent = reaction;
+      resultHeading.textContent = heading;
+      resultCopy.textContent = copy;
+      resultScore.textContent = score;
+      resultTotal.textContent = questions.length;
       resultAnnouncement.textContent = `Mission complete. ${heading} You scored ${score} out of ${questions.length}.`;
-      const replayButton = document.querySelector("#replay-button");
-      replayButton.addEventListener("click", restart);
       replayButton.focus();
     }
 
@@ -601,6 +610,7 @@
       }
     });
 
+    replayButton.addEventListener("click", restart);
     buildAnswerButtons();
     renderQuestion();
   </script>
